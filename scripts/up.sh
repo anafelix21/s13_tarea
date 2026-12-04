@@ -11,7 +11,9 @@ terraform -chdir=infra/main init -input=false -reconfigure $BACKEND
 terraform -chdir=infra/main apply -auto-approve
 tf() { terraform -chdir=infra/main output -raw "$1"; }
 REG=$(tf ecr_registry); CLUSTER=$(tf cluster_name)
+PREV=$(kubectl config current-context 2>/dev/null || true)
 aws eks update-kubeconfig --region "$REGION" --name "$CLUSTER" --alias ap10
+[ -z "$PREV" ] || kubectl config use-context "$PREV" >/dev/null # keep the default context
 K="kubectl --context ap10"
 
 # Windows Credential Manager rejects long ECR tokens: keep it in a temporary config
@@ -20,9 +22,9 @@ trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 AUTH=$(printf 'AWS:%s' "$(aws ecr get-login-password --region "$REGION" | tr -d '\r\n')" | base64 -w0)
 (umask 077; printf '{"auths":{"%s":{"auth":"%s"}}}' "$REG" "$AUTH" > "$DOCKER_CONFIG/config.json")
 for s in mascotas reservas pagos; do
-  aws ecr describe-images --region "$REGION" --repository-name huellitas-$s --image-ids imageTag=v1.0.0 >/dev/null 2>&1 && continue
-  docker build --platform linux/amd64 --provenance=false --build-arg APP_VERSION=v1.0.0 -t "$REG/huellitas-$s:v1.0.0" services/$s
-  docker push "$REG/huellitas-$s:v1.0.0"
+  aws ecr describe-images --region "$REGION" --repository-name huellitas-$s --image-ids imageTag=v1.0.1 >/dev/null 2>&1 && continue
+  docker build --platform linux/amd64 --provenance=false --build-arg APP_VERSION=v1.0.1 -t "$REG/huellitas-$s:v1.0.1" services/$s
+  docker push "$REG/huellitas-$s:v1.0.1"
 done
 
 $K apply -f k8s/base/namespace.yaml

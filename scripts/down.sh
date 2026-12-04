@@ -6,7 +6,9 @@ OUT=docs/evidencias/aws; mkdir -p "$OUT"
 BUCKET=$(terraform -chdir=infra/bootstrap output -raw bucket); REGION=$(terraform -chdir=infra/bootstrap output -raw region)
 tf() { terraform -chdir=infra/main output -raw "$1"; }
 VPC=$(tf vpc_id)
+PREV=$(kubectl config current-context 2>/dev/null || true)
 aws eks update-kubeconfig --region "$REGION" --name "$(tf cluster_name)" --alias ap10
+[ -z "$PREV" ] || kubectl config use-context "$PREV" >/dev/null # keep the default context
 terraform -chdir=infra/edge destroy -auto-approve -var "sns_topic_arn=$(tf sns_topic_arn)" | tail -3 | tee "$OUT/f6-destroy.txt"
 # The controller must remove the ALB while it still exists
 kubectl --context ap10 delete namespace huellitas --ignore-not-found --timeout=600s

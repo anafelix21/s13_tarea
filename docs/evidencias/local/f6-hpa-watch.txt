@@ -1,0 +1,11 @@
+NAME       REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+reservas   Deployment/reservas   cpu: <unknown>/60%   2         5         2          86s
+reservas   Deployment/reservas   cpu: 207%/60%        2         5         2          2m15s
+reservas   Deployment/reservas   cpu: 207%/60%        2         5         5          2m30s
+reservas   Deployment/reservas   cpu: 184%/60%        2         5         5          3m17s
+reservas   Deployment/reservas   cpu: 165%/60%        2         5         5          4m18s
+reservas   Deployment/reservas   cpu: 161%/60%        2         5         5          5m19s
+reservas   Deployment/reservas   cpu: 20%/60%         2         5         5          6m19s
+reservas   Deployment/reservas   cpu: 2%/60%          2         5         5          7m19s
+reservas   Deployment/reservas   cpu: 2%/60%          2         5         5          8m4s
+reservas   Deployment/reservas   cpu: 2%/60%          2         5         2          8m20s

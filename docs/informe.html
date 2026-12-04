@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe AP10</title><style>
+@page{size:A4;margin:15mm} body{font:10pt/1.36 "Segoe UI",Arial,sans-serif;color:#1c2724} h1{font-size:22pt;color:#0b5d4b} h2{font-size:13pt;color:#0b5d4b;margin:12px 0 4px;break-after:avoid} h3{font-size:10.5pt;margin:8px 0 2px;break-after:avoid} p{margin:4px 0}
+pre{font:7pt/1.25 Consolas,monospace;background:#f3f5f4;border:1px solid #dde3e0;padding:5px;margin:2px 0 6px;white-space:pre-wrap;word-break:break-all} .ev{font-size:8.5pt} .pend{border:1px dashed #b55;background:#fff5f3;padding:3px 7px;margin:3px 0;font-size:8.5pt} .portada{height:235mm;display:flex;flex-direction:column;justify-content:center;break-after:page}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:4px 0} td,th{border:1px solid #cdd6d2;padding:3px 6px;text-align:left} img{max-width:100%;max-height:75mm} figure{margin:4px 0} figcaption{font-size:8pt;color:#566} code{font-size:8.8pt}
+</style></head><body>
+<div class="portada"><h1>Huellitas Hotel</h1><p>S13 · AP10 · Práctica calificada: Despliegue de Arquitectura Cloud en AWS</p>
+<p><b>Estudiante:</b> Ana Cristina Felix Mendoza<br><b>Curso:</b> OAS – Orquestadores y Automatización de Software<br><b>Docente:</b> jean.simon@vallegrande.edu.pe<br><b>Repositorio:</b> github.com/anafelix21/s13_tarea</p>
+<div class="pend"><b>PENDIENTE:</b> código de estudiante</div></div>
+<h2>El caso</h2><p>Huellitas Hotel (negocio ficticio) hospeda perros y gatos en 10 cuartos. Las reservas se anotan a mano: se duplican fechas y no se sabe qué está pagado. El sistema permite registrar mascotas, reservar, pagar (simulado), cancelar y consultar. Detalle en <code>docs/caso.md</code>.</p>
+<table><tr><th>Caso de uso</th><th>Servicios</th></tr><tr><td>CU1 Registrar mascota</td><td>mascotas</td></tr><tr><td>CU2 Reservar estadía</td><td>reservas → mascotas</td></tr><tr><td>CU3 Pagar y confirmar</td><td>pagos → reservas</td></tr><tr><td>CU4 Cancelar reserva</td><td>reservas</td></tr><tr><td>CU5 Historial</td><td>los tres</td></tr></table>
+<h2>Arquitectura</h2><img src="arquitectura.png" style="max-height:125mm">
+<table><tr><th>Componente</th><th>Servicio</th><th>Por qué</th></tr>
+<tr><td>Entrada y HTTPS</td><td>CloudFront</td><td>Un dominio para web y API, HTTPS sin comprar dominio</td></tr>
+<tr><td>Frontend</td><td>S3 privado con OAC</td><td>Sitio estático barato, sin acceso público al bucket</td></tr>
+<tr><td>Entrada a los servicios</td><td>ALB (Ingress)</td><td>Enruta por ruta; solo acepta tráfico de CloudFront</td></tr>
+<tr><td>mascotas, reservas, pagos</td><td>EKS</td><td>Escala, probes y despliegue sin cortes por servicio</td></tr>
+<tr><td>Nodos</td><td>2 c7i-flex.large</td><td>t3.small admite 11 pods por nodo y no alcanza para complementos, 3 servicios y drenar un nodo</td></tr>
+<tr><td>Base de datos</td><td>RDS PostgreSQL db.t4g.micro</td><td>Transacciones para no vender dos veces un cuarto</td></tr>
+<tr><td>Credenciales</td><td>Secrets Manager + External Secrets</td><td>Nada en Git ni en el estado; acceso por Pod Identity</td></tr>
+<tr><td>Imágenes</td><td>ECR</td><td>Etiquetas inmutables y escaneo</td></tr>
+<tr><td>CI/CD</td><td>GitHub Actions + IAM OIDC</td><td>Sin llaves fijas</td></tr>
+<tr><td>Salida</td><td>NAT Gateway (1)</td><td>Los nodos privados bajan imágenes; uno solo ahorra</td></tr>
+<tr><td>Monitoreo</td><td>CloudWatch y SNS</td><td>Alarmas con aviso por correo</td></tr></table>
+<p><b>Origen de las evidencias.</b> Las marcadas «local» son ejecuciones reales en Docker Compose o minikube. Lo no ejecutado en AWS aparece como PENDIENTE.</p>
+<h2>Fase 1. Caso y diseño</h2>{{aws/f1-classroom.png|Comentario en Classroom}}
+<h2>Fase 2. Microservicios y Docker</h2><p>Dockerfiles multi-stage con uid 1000. Cada usuario de la base solo ve su esquema.</p>{{local/f2-compose-ps.txt|docker compose ps (local)}}{{local/f2-casos-uso.txt|Casos de uso (local)?n=24}}{{local/f2-aislamiento-datos.txt|Un servicio no puede leer datos de otro (local)}}
+<h2>Fase 3. Terraform</h2><p>Estado remoto en S3 versionado y cifrado con <code>use_lockfile</code>. Tres stacks: bootstrap, main y edge. El grupo de seguridad de RDS solo acepta el de los nodos. Las contraseñas usan argumentos write-only, por eso no están en el estado. Pasa <code>terraform validate</code>.</p>{{aws/f3-apply.txt|terraform apply}}{{aws/f3-rds.txt|RDS no pública}}{{aws/f3-consola.png|Recursos en la consola}}
+<h2>Fase 4. Despliegue en EKS</h2>{{local/f4-get-all-minikube.txt|Los mismos manifiestos en minikube (local)?n=30}}{{local/f4-casos-minikube.txt|Casos de uso en minikube (local)?n=20}}{{aws/f4-get-all.txt|kubectl get all (EKS)?n=34}}{{aws/f4-ingress.txt|Ingress (EKS)}}{{aws/f4-secretos.txt|ExternalSecrets sincronizados (EKS)}}{{aws/f4-casos-uso.txt|Casos de uso por CloudFront?n=20}}{{aws/f4-web.png|Frontend en CloudFront}}
+<h2>Fase 5. CI/CD</h2><p>El pipeline prueba los casos de uso en Compose, construye, sube a ECR y actualiza cada Deployment con OIDC.</p>{{aws/f5-pipeline.png|Pipeline}}{{aws/f5-antes-despues.txt|Antes y después del cambio}}
+<h2>Fase 6. Monitoreo, carga, costo y limpieza</h2>{{aws/f6-alarma.png|Correo de la alarma}}{{local/f6-hpa-watch.txt|HPA de reservas en minikube (local)?n=14}}{{aws/f6-hpa-watch.txt|HPA en EKS}}{{aws/f6-k6.txt|k6 en EKS}}{{aws/b-drain.txt|Bonificación: drain de un nodo}}{{aws/f6-destroy.txt|terraform destroy}}{{aws/f6-limpieza.txt|Consola vacía}}
+<p><b>Costo 24/7 (referencial, sin tráfico):</b> unos 283 USD al mes; desglose y registro de créditos en <code>docs/costos.md</code>.</p><div class="pend"><b>PENDIENTE:</b> confirmar en AWS Pricing Calculator</div>
+<h2>Resumen de los ADR</h2><p><b>1. Fronteras.</b> Un servicio por capacidad de negocio; reservas es dueño del estado de la estadía. <b>2. Datos.</b> Una RDS con un esquema y un usuario por servicio. <b>3. Comunicación.</b> REST síncrono por Service, un ALB y CloudFront delante.</p>
+<h2>Problemas encontrados</h2><p><b>Región bloqueada.</b> Una SCP de la cuenta deniega EKS, EC2 y ECR en us-east-1; se usa us-east-2.</p><p><b>CloudFront necesita el ALB.</b> El Ingress crea el ALB después del clúster, por eso CloudFront está en un stack aparte (edge) que se aplica al final del mismo script.</p><p><b>Primera llamada lenta.</b> En minikube la primera reserva falló con 503: la llamada a mascotas superó el límite de 3 s. La primera <code>fetch</code> de un pod nuevo tardó mucho más que las siguientes (1479 ms frente a 6 a 101 ms). Ahora cada pod hace una llamada de prueba antes de estar Ready y tiene más CPU máxima. El intento fallido está en <code>evidencias/local/f4-intento1-timeout.txt</code>.</p>
+</body></html>

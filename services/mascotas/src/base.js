@@ -37,10 +37,11 @@ app.use((req, res, next) => {
 });
 
 let migrated = false;
+let warm = false;
 app.get('/health', (_req, res) => res.json({ status: 'ok', version: VERSION }));
 app.get('/ready', async (_req, res) => {
   try {
-    if (!migrated) throw new Error('migration pending');
+    if (!migrated || !warm) throw new Error('starting');
     await pool.query('SELECT 1');
     res.json({ status: 'ready' });
   } catch (err) {
@@ -73,7 +74,13 @@ export function start(migration) {
     if (status >= 500) log('error', { msg: err.message });
     res.status(status).json({ error: status === 500 ? 'error interno' : err.message });
   });
-  const server = app.listen(Number(process.env.PORT ?? 8080), () => log('info', { msg: 'listening' }));
+  const port = Number(process.env.PORT ?? 8080);
+  const server = app.listen(port, async () => {
+    log('info', { msg: 'listening' });
+    // The first fetch of a process is slow under a CPU limit: pay for it before being Ready
+    await fetch(`http://127.0.0.1:${port}/health`).catch(() => {});
+    warm = true;
+  });
 
   (async () => {
     while (!migrated) {

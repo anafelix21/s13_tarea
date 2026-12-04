@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 K="kubectl --context minikube"
 for s in mascotas reservas pagos; do
-  docker build -q --build-arg APP_VERSION=v1.0.0 -t huellitas-$s:v1.0.0 services/$s
-  minikube image load huellitas-$s:v1.0.0
+  docker build -q --build-arg APP_VERSION=v1.0.1 -t huellitas-$s:v1.0.1 services/$s
+  minikube image load huellitas-$s:v1.0.1
 done
 $K apply -f k8s/base/namespace.yaml
 for s in master mascotas reservas pagos; do

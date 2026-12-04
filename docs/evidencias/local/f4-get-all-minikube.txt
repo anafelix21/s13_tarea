@@ -1,0 +1,37 @@
+$ kubectl get all,ingress -n huellitas (minikube)
+NAME                            READY   STATUS      RESTARTS      AGE
+pod/db-78d9bfc8fc-kmnpz         1/1     Running     0             87s
+pod/db-init-7qbgq               0/1     Completed   2 (73s ago)   85s
+pod/mascotas-69b9cccdb9-p2s7c   1/1     Running     0             87s
+pod/mascotas-69b9cccdb9-xjqvz   1/1     Running     0             87s
+pod/pagos-c4b4cc9d8-hdlhs       1/1     Running     0             87s
+pod/pagos-c4b4cc9d8-wzqq9       1/1     Running     0             87s
+pod/reservas-746f7fb699-knrcl   1/1     Running     0             87s
+pod/reservas-746f7fb699-t4xpp   1/1     Running     0             86s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/db         ClusterIP   10.110.0.84     <none>        5432/TCP   87s
+service/mascotas   ClusterIP   10.110.205.18   <none>        80/TCP     87s
+service/pagos      ClusterIP   10.96.16.41     <none>        80/TCP     87s
+service/reservas   ClusterIP   10.97.37.24     <none>        80/TCP     87s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/db         1/1     1            1           87s
+deployment.apps/mascotas   2/2     2            2           87s
+deployment.apps/pagos      2/2     2            2           87s
+deployment.apps/reservas   2/2     2            2           87s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/db-78d9bfc8fc         1         1         1       87s
+replicaset.apps/mascotas-69b9cccdb9   2         2         2       87s
+replicaset.apps/pagos-c4b4cc9d8       2         2         2       87s
+replicaset.apps/reservas-746f7fb699   2         2         2       87s
+
+NAME                                           REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/reservas   Deployment/reservas   cpu: <unknown>/60%   2         5         2          85s
+
+NAME                STATUS     COMPLETIONS   DURATION   AGE
+job.batch/db-init   Complete   1/1           28s        85s
+
+NAME                                  CLASS   HOSTS   ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/huellitas   nginx   *       192.168.49.2   80      85s
