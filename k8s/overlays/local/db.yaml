@@ -1,0 +1,28 @@
+# minikube only: stands in for RDS
+apiVersion: v1
+kind: Service
+metadata: { name: db }
+spec:
+  selector: { app: db }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: db }
+spec:
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 70, fsGroup: 70, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_DB, value: huellitas }
+            - { name: POSTGRES_USER, valueFrom: { secretKeyRef: { name: db-master, key: DB_USER } } }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: db-master, key: DB_PASSWORD } } }
+            - { name: PGDATA, value: /data/pg }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: data, mountPath: /data }, { name: run, mountPath: /var/run/postgresql }]
+      volumes: [{ name: data, emptyDir: {} }, { name: run, emptyDir: {} }]

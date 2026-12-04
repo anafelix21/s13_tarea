@@ -1,0 +1,20 @@
+== CU1 Registrar mascota
+[OK] POST /api/mascotas -> 201 (esperado 201)  {"id":1,"nombre":"Firulais","especie":"perro","dueno":"Rosa Quispe","creado":"2026-12-04T03:43:28.349Z"}
+[OK] POST /api/mascotas -> 400 (esperado 400)  {"error":"especie debe ser perro o gato"}
+== CU2 Reservar (reservas -> mascotas)
+[OK] POST /api/reservas -> 201 (esperado 201)  {"id":1,"mascota_id":1,"mascota":"Firulais","desde":"2027-01-10","hasta":"2027-01-13","noches":3,"total":135,"estado":"pendiente"}
+[OK] POST /api/reservas -> 409 (esperado 409)  {"error":"la mascota ya tiene una reserva en esas fechas"}
+[OK] POST /api/reservas -> 404 (esperado 404)  {"error":"la mascota no existe"}
+== CU3 Pagar (pagos -> reservas)
+[OK] POST /api/pagos -> 201 (esperado 201)  {"id":1,"reserva_id":1,"monto":135,"metodo":"yape","creado":"2026-12-04T03:43:31.358Z"}
+[OK] POST /api/pagos -> 409 (esperado 409)  {"error":"la reserva ya esta pagada"}
+[OK] GET /api/reservas/1 -> 200 (esperado 200)  {"id":1,"mascota_id":1,"mascota":"Firulais","desde":"2027-01-10","hasta":"2027-01-13","noches":3,"total":135,"estado":"confirmada"}
+== CU4 Cancelar reserva
+[OK] POST /api/reservas -> 201 (esperado 201)  {"id":2,"mascota_id":1,"mascota":"Firulais","desde":"2027-02-01","hasta":"2027-02-03","noches":2,"total":90,"estado":"pendiente"}
+[OK] POST /api/reservas/2/cancelar -> 200 (esperado 200)  {"id":2,"mascota_id":1,"mascota":"Firulais","desde":"2027-02-01","hasta":"2027-02-03","noches":2,"total":90,"estado":"cancelada"}
+[OK] POST /api/pagos -> 409 (esperado 409)  {"error":"la reserva esta cancelada"}
+== CU5 Consultar historial
+[OK] GET /api/mascotas -> 200 (esperado 200)  {"version":"dev","items":[{"id":1,"nombre":"Firulais","especie":"perro","dueno":"Rosa Quispe","creado":"2026-12-04T03:43:28.349Z"}]}
+[OK] GET /api/reservas -> 200 (esperado 200)  {"version":"dev","items":[{"id":2,"mascota_id":1,"mascota":"Firulais","desde":"2027-02-01","hasta":"2027-02-03","noches":2,"total":90,"estado":"cancel
+[OK] GET /api/pagos -> 200 (esperado 200)  {"version":"dev","items":[{"id":1,"reserva_id":1,"monto":135,"metodo":"yape","creado":"2026-12-04T03:43:31.358Z"}]}
+RESULTADO: todos los casos OK

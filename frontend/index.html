@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huellitas Hotel</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Huellitas Hotel</h1><p>Hospedaje para perros y gatos</p></header>
+<p id="msg" role="status"></p>
+<main>
+<section><h2>1. Registrar mascota</h2>
+<form id="f-mascota"><input name="nombre" placeholder="Nombre" required maxlength="80"><select name="especie"><option>perro</option><option>gato</option></select><input name="dueno" placeholder="Dueño" required maxlength="80"><button>Registrar</button></form>
+<table><thead><tr><th>ID</th><th>Nombre</th><th>Especie</th><th>Dueño</th></tr></thead><tbody id="t-mascotas"></tbody></table></section>
+<section><h2>2. Reservar estadía</h2>
+<form id="f-reserva"><select name="mascota_id" required></select><input type="date" name="desde" required><input type="date" name="hasta" required><button>Reservar</button></form>
+<table><thead><tr><th>ID</th><th>Mascota</th><th>Fechas</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody id="t-reservas"></tbody></table></section>
+<section><h2>3. Pagos (simulados)</h2>
+<table><thead><tr><th>ID</th><th>Reserva</th><th>Monto</th><th>Método</th></tr></thead><tbody id="t-pagos"></tbody></table></section>
+</main>
+<footer>Versiones: mascotas <span id="v-mascotas">-</span> · reservas <span id="v-reservas">-</span> · pagos <span id="v-pagos">-</span></footer>
+<script src="app.js"></script></body></html>

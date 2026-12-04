@@ -1,0 +1,4 @@
+$ usuario reservas intentando leer mascotas.mascotas
+ERROR:  permission denied for schema mascotas
+LINE 1: SELECT * FROM mascotas.mascotas
+                      ^

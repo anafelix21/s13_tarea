@@ -1,0 +1,31 @@
+# Creates the role and schema of each service. The db-init ConfigMap comes from db/init.sh (see scripts).
+apiVersion: batch/v1
+kind: Job
+metadata: { name: db-init }
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 70, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: psql
+          image: postgres:17-alpine
+          command: ["sh", "/db/init.sh"]
+          env:
+            - { name: PGHOST, valueFrom: { configMapKeyRef: { name: app-config, key: DB_HOST } } }
+            - { name: PGDATABASE, valueFrom: { configMapKeyRef: { name: app-config, key: DB_NAME } } }
+            - { name: PGUSER, valueFrom: { secretKeyRef: { name: db-master, key: DB_USER } } }
+            - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: db-master, key: DB_PASSWORD } } }
+            - { name: MASCOTAS_PASSWORD, valueFrom: { secretKeyRef: { name: db-mascotas, key: DB_PASSWORD } } }
+            - { name: RESERVAS_PASSWORD, valueFrom: { secretKeyRef: { name: db-reservas, key: DB_PASSWORD } } }
+            - { name: PAGOS_PASSWORD, valueFrom: { secretKeyRef: { name: db-pagos, key: DB_PASSWORD } } }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: sql, mountPath: /db }
+      volumes:
+        - { name: sql, configMap: { name: db-init } }

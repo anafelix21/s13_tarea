@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+node_modules/
+.env
+*.pem
+*.log
+docs/informe.build.html
+docs/guion-video.md

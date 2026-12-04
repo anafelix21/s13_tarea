@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: huellitas }
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /api/mascotas
+            pathType: Prefix
+            backend: { service: { name: mascotas, port: { name: http } } }
+          - path: /api/reservas
+            pathType: Prefix
+            backend: { service: { name: reservas, port: { name: http } } }
+          - path: /api/pagos
+            pathType: Prefix
+            backend: { service: { name: pagos, port: { name: http } } }

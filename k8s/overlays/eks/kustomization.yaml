@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: huellitas
+resources: [../../base, secrets.yaml]
+patches:
+  - target: { kind: ConfigMap, name: app-config }
+    patch: |-
+      - { op: replace, path: /data/DB_HOST, value: DB_HOST_VALUE }
+      - { op: replace, path: /data/DB_SSL, value: "true" }
+  - target: { kind: Ingress, name: huellitas }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          alb.ingress.kubernetes.io/load-balancer-name: huellitas-alb
+          alb.ingress.kubernetes.io/scheme: internet-facing
+          alb.ingress.kubernetes.io/target-type: ip
+          alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+          # Only CloudFront can reach the ALB
+          alb.ingress.kubernetes.io/security-group-prefix-lists: CLOUDFRONT_PREFIX_LIST
+          alb.ingress.kubernetes.io/healthcheck-interval-seconds: "10"
+          alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=15
+          alb.ingress.kubernetes.io/tags: Proyecto=AP10,Alumno=ALUMNO_TAG

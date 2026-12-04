@@ -1,0 +1,8 @@
+$ docker compose ps
+SERVICE    STATUS
+db         Up 40 seconds (healthy)
+db-init    Exited (0) 28 seconds ago
+mascotas   Up 28 seconds
+pagos      Up 28 seconds
+reservas   Up 28 seconds
+web        Up 27 seconds

@@ -1,0 +1,9 @@
+output "region" { value = var.region }
+output "cluster_name" { value = module.eks.cluster_name }
+output "vpc_id" { value = module.vpc.vpc_id }
+output "alumno" { value = var.alumno }
+output "ecr_registry" { value = split("/", aws_ecr_repository.svc["mascotas"].repository_url)[0] }
+output "db_host" { value = aws_db_instance.db.address }
+output "db_master_secret" { value = aws_db_instance.db.master_user_secret[0].secret_arn }
+output "sns_topic_arn" { value = aws_sns_topic.alerts.arn }
+output "github_role_arn" { value = aws_iam_role.github.arn }

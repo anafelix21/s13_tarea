@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: huellitas
+resources: [../../base, db.yaml]
+patches:
+  - target: { kind: Ingress, name: huellitas }
+    patch: |-
+      - { op: replace, path: /spec/ingressClassName, value: nginx }

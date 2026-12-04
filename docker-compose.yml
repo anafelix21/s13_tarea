@@ -1,0 +1,41 @@
+# Local only. These passwords are throwaway values for the test database.
+name: huellitas
+x-svc: &svc
+  restart: on-failure
+  depends_on:
+    db-init: { condition: service_completed_successfully }
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: admin, POSTGRES_PASSWORD: local, POSTGRES_DB: huellitas }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d huellitas"]
+      interval: 3s
+      retries: 20
+  db-init:
+    image: postgres:17-alpine
+    command: ["sh", "/db/init.sh"]
+    volumes: ["./db:/db:ro"]
+    environment: { PGHOST: db, PGUSER: admin, PGPASSWORD: local, PGDATABASE: huellitas, MASCOTAS_PASSWORD: local, RESERVAS_PASSWORD: local, PAGOS_PASSWORD: local }
+    depends_on:
+      db: { condition: service_healthy }
+  mascotas:
+    <<: *svc
+    build: services/mascotas
+    environment: { DB_HOST: db, DB_NAME: huellitas, DB_USER: mascotas, DB_PASSWORD: local }
+  reservas:
+    <<: *svc
+    build: services/reservas
+    environment: { DB_HOST: db, DB_NAME: huellitas, DB_USER: reservas, DB_PASSWORD: local, MASCOTAS_URL: "http://mascotas:8080" }
+  pagos:
+    <<: *svc
+    build: services/pagos
+    environment: { DB_HOST: db, DB_NAME: huellitas, DB_USER: pagos, DB_PASSWORD: local, RESERVAS_URL: "http://reservas:8080" }
+  web: # plays the role of CloudFront and the ALB
+    image: nginx:1.29-alpine
+    ports: ["18080:80"]
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./db/nginx.local.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [mascotas, reservas, pagos]
